@@ -1,0 +1,22 @@
+EBMParameters:
+  phi: 0.7
+  Cv: 3997500.0
+  spy: 31557600.0
+  Q2xCO2: 3.708
+  Hmix: 60.0
+  T0: -0.1
+  s: 3.0
+  kappa: 1.0
+  Hdeep: 200.0
+  Td0: -0.1
+ForcingConfig:
+  volcanic_factor: 1.0
+  solar_factor: 1.0
+  ghg_factor: 1.0
+  sulphate_factor: 1.0
+  sinusoid_factor: 0.0
+  sinusoid_period: 50.0
+  sinusoid_amp: 0.1725
+  noise_factor: 0.0
+  noise_std: 0.75
+  noise_seed: 42

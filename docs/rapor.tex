@@ -1,0 +1,213 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[turkish]{babel}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{hyperref}
+\usepackage[round]{natbib}
+\graphicspath{{../plots/}}
+
+\geometry{a4paper, left=3cm, right=2.5cm, top=2.5cm, bottom=2.5cm}
+\onehalfspacing
+
+\titleformat{\section}
+  {\normalfont\fontsize{12}{18}\bfseries\MakeUppercase}
+  {\thesection.}
+  {1em}
+  {}
+\titlespacing*{\section}{0pt}{6pt}{6pt}
+
+\titleformat{\subsection}
+  {\normalfont\fontsize{12}{18}\bfseries}
+  {\thesubsection.}
+  {1em}
+  {}
+\titlespacing*{\subsection}{0.5cm}{6pt}{6pt}
+
+\begin{document}
+\shorthandoff{=} 
+
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    
+    \Large{\textbf{SAMSUN ÜNİVERSİTESİ}}\\
+    \large{\textbf{LİSANSÜSTÜ EĞİTİM ENSTİTÜSÜ}}\\
+    \large{\textbf{METEOROLOJİ MÜHENDİSLİĞİ ANABİLİM DALI}}\\
+    
+    \vspace{3cm}
+    
+    \large{\textbf{MET-A613 DİNAMİK İKLİM MODELLEMESİ}}\\
+    
+    \vspace{2cm}
+    
+    \Large{\textbf{BASİT İKLİM MODELİ (0D-EBM) İLE İKLİM DUYARLILIĞI, İÇSEL DEĞİŞKENLİK VE HATA ANALİZLERİ}}\\
+    
+    \vspace{3cm}
+    
+    \large{\textbf{Ders Sorumlusu:}}\\
+    \large{Prof. Dr. Meral DEMİRTAŞ}
+    
+    \vfill
+    
+    \large{\textbf{Hazırlayan:}}\\
+    \large{Muhammed Ali SUBAŞI}
+    
+    \vspace{2cm}
+    
+    \large{Samsun, 31 Mart 2026}
+\end{titlepage}
+
+\newpage
+\tableofcontents
+\newpage
+
+\section*{GİRİŞ}
+\addcontentsline{toc}{section}{GİRİŞ}
+İklim modellerinin, geçmiş iklim değişikliklerinin nedenlerini araştırmak ve olası gelecekteki değişiklikleri öngörmek amacıyla kullanıldığı bilinmektedir \citep{giris}. Bu çalışmada, Osborn tarafından geliştirilen \textit{simple\_climate\_model\_ver03.xls} tabanlı enerji dengesi modeli (0D-EBM) \citep{osborn} Python ortamına uyarlanarak yeryüzü ve derin okyanus iki ayrı su kütlesi şeklinde modellenmiştir. Dışarıdan gelen enerji değişimlerinin ve okyanusun ısıyı tutma kapasitesinin küresel sıcaklıkları nasıl etkilediği incelenmiştir. Tüm simülasyonların referans parametreleri, aksi belirtilmedikçe, dış zorlamalar için $1.0$ ve iklim duyarlılığı için $s=3.0$ K olarak yapılandırılmıştır.
+
+\section{MODELİN FİZİKSEL KAPSAMI VE KISITLAMALARI}
+Geliştirilen dinamik iklim modeli küresel ortalama enerji dengesini tek ve iki kutulu termodinamik sistemler üzerinden incelemektedir. Modelin genel mimarisinde volkanik sülfat soğutması, güneş radyasyonu varyasyonları, sera gazı ısınması ve aerosol emisyonları dış radyatif zorlama faktörleri olarak doğrudan denklemlere entegre edilmiştir. Yüzeydeki karışım katmanı ile derin okyanus arasındaki dikey ısı geçişleri dikey difüzyon katsayısı ile temsil edilerek okyanusun ısıyı depolayarak sıcaklık değişimlerini geciktirme etkisi hesaplanmaktadır.
+
+Bu basit sıfır boyutlu yaklaşım belirli varsayımlar ve kısıtlamalar barındırır. Küresel atmosferik sirkülasyon örüntüleri, enlemsel ısı taşınımı ve okyanus içi karmaşık akıntı sistemleri modelin matematiksel yapısında yer almaz. Sistemdeki bulut geri beslemeleri, yüzey albedosundaki mekansal değişimler ve kriyosferik faz değişimlerinin yarattığı doğrusal olmayan fiziksel şoklar hesaplamaların dışında bırakılmıştır. Model sadece zamansal bir ortalama sunar ve iklim sisteminin uzamsal dinamiklerini yok sayar.
+
+\section{MATEMATİKSEL ALTYAPI VE NÜMERİK ENTEGRASYON}
+Modelin kalbini oluşturan fizik motoru radyatif zorlama neticesinde okyanus katmanlarında biriken ısıyı diferansiyel denklemler aracılığıyla çözer. Tek kutulu karışım katmanı modeli için kullanılan temel enerji dengesi denklemi şu şekildedir:
+
+$$ \phi C_v H_{mix} \frac{dT_{mix}}{dt} = \Delta F - \lambda T_{mix} $$
+
+Derin okyanusun bir ısı yutağı olarak sisteme dahil edildiği iki kutulu modelde ise yüzey katmanı ile derin katman arasındaki ısı alışverişi bağlı diferansiyel denklemlerle ifade edilmektedir:
+
+$$ \phi C_v H_{mix} \frac{dT_{mix}}{dt} = \Delta F - \lambda T_{mix} - \phi \kappa (T_{mix} - T_{deep}) $$
+
+$$ C_v H_{deep} \frac{dT_{deep}}{dt} = \kappa (T_{mix} - T_{deep}) $$
+
+Bu denklemlerde $C_v$ deniz suyunun hacimsel ısı kapasitesini, $\phi$ okyanusların dünya yüzeyinde kapladığı alanı, $H_{mix}$ ve $H_{deep}$ katman derinliklerini, $\Delta F$ net dış zorlamayı, $\lambda$ geri besleme parametresini ve $\kappa$ katmanlar arası difüzyon katsayısını temsil etmektedir.
+
+Sistemdeki bu adi diferansiyel denklemlerin ardışık çözümü için zaman adımı bir yıl olarak belirlenmiş ve nümerik yaklaşım olarak İleri Euler metodu kullanılmıştır. Euler metodu hesaplama maliyeti açısından düşük olmasına rağmen iklim sistemindeki büyük gradyan değişimlerinde zayıf kalmaktadır. Belirlenen geniş zaman adımı, modele eklenebilecek yüksek frekanslı stokastik veya periyodik dış sinyallerin çözümlenmesinde istikrarsızlığa neden olabileceği için modelin matematiksel hata payı dikkatle yorumlanmalıdır. İlerleyen aşamalarda Runge-Kutta 4 (RK4) entegrasyonuna geçilmesi gerekliliği açıktır.
+
+\section{YAZILIM MİMARİSİ VE VERİ HATTI}
+Orijinal statik hesaplama yapısı, UNIX felsefesine uygun olarak modülerleştirilmiştir. Girdi verileri, fizik motoru ve çıktı formatları birbirinden izole edilmiştir. Veri girdi ve çıktı işlemleri standartlaşmış, NetCDF dışa aktarım özelliği eklenmiştir. Proje kaynak kodları ve otomasyon betikleri aşağıdaki GitHub deposunda sunulmuştur:
+\url{https://github.com/mhmmdlsubasi/osborn-ebm}
+
+\section{OKYANUSUN FİZİKSEL ETKİLERİ}
+
+\subsection{Okyanusun Isınma Gecikmesi}
+Modele periyodik olarak düzenli enerji dalgaları uygulandığında, okyanusun geç ısınıp geç soğuma eğiliminde olduğu saptanmıştır. Okyanusun ısıl eylemsizliğini temsil eden zaman sabiti ($\tau = C / \lambda$), sisteme giren enerji ile sıcaklık tepkisi arasında matematiksel bir faz gecikmesi yaratır. Sinüzoidal bir dış zorlama altında bu zaman gecikmesi ($\Delta t$), periyoda ($P$) bağlı olarak aşağıdaki analitik denklem ile ifade edilebilir \citep{ebm}:
+
+$$ \Delta t = \frac{P}{2\pi} \arctan\left(\frac{2\pi \tau}{P}\right) $$
+
+Simülasyon sonuçları incelendiğinde, $30$ yıllık bir periyotta sıcaklık tepkisinin enerji tepe noktasından yaklaşık $3.5$ yıl sonra gerçekleştiği hesaplanmış ve bu durum Şekil \ref{fig:freq_response} üzerindeki faz kayması ile doğrulanmıştır. Kısa süreli dalgalanmalarda bu gecikme belirginleşirken, iklim analizlerinde anlık değişimlere değil uzun vadeli eğilimlere odaklanılması gerektiği görülmüştür \citep{ebm}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{fig1_frequency_response.pdf}
+\caption{Farklı periyotlardaki enerji dalgalarına okyanusun verdiği gecikmeli tepki. \textbf{Girdiler} Dış zorlamalar=$0.0$, Sinüzoidal zorlama=$1.0$, Periyotlar=$5, 30, 100$ yıl.}
+\label{fig:freq_response}
+\end{figure}
+
+\subsection{Derinliğin Rastgele Değişimlere Etkisi}
+Doğanın kendi içindeki rastgele değişimleri modellendiğinde, okyanus derinliğinin yatıştırıcı bir rol üstlendiği belirlenmiştir. 20 metrelik sığ bir katmanın ısıyı tutamaması nedeniyle sıcaklık grafiğinde sert dalgalanmalar oluştuğu görülmüştür. Derinlik 200 metreye çıkarıldığında ise, artan ısı kapasitesinin anlık değişimleri sönümleyerek daha uzun süreli kalıcı eğilimler oluşturduğu Şekil \ref{fig:stochastic_filter} üzerinde tespit edilmiştir.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{fig2_stochastic_filter.pdf}
+\caption{Okyanus derinliğinin rastgele sıcaklık dalgalanmalarını yatıştırma etkisi. \textbf{Girdiler} Dış zorlamalar=$0.0$, Gürültü=$1.0$, $H_{mix}$ derinliği $20$ m ve $200$ m.}
+\label{fig:stochastic_filter}
+\end{figure}
+
+\subsection{Derin Okyanusun Isı Yutağı Olması}
+Yüzeydeki ısının derin okyanusa iletilme hızını belirleyen dikey difüzyon katsayısı ($\kappa$) değiştirilerek analizler yapılmıştır. İletim tamamen kapatıldığında ($\kappa=0.0$), yüzeyde biriken enerjinin çok hızlı bir sıcaklık artışına neden olduğu saptanmıştır. İletim artırıldığında ise, derin okyanusun fazla ısıyı emerek yüzeyin ısınmasını yavaşlattığı Şekil \ref{fig:ocean_diffusion} üzerinde tespit edilmiştir.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{fig7_ocean_diffusion.pdf}
+\caption{Yüzeydeki ısının derin okyanusa aktarılma hızının küresel ısınmayı yavaşlatması. \textbf{Girdiler} Tüm dış zorlamalar=$1.0$, $\kappa=0.0, 1.0, 2.0$ W/m$^2$K.}
+\label{fig:ocean_diffusion}
+\end{figure}
+
+\section{ZORLAMA VE GERİ BESLEME ANALİZLERİ}
+
+\subsection{Faktörlerin Tekil Etkileri}
+İklimi etkileyen faktörler izole edilerek çalıştırıldığında spesifik davranışlar gözlemlenmiştir (Şekil \ref{fig:isolated_forcings}). Sera gazlarının sürekli birikerek sıcaklığı düzenli şekilde artırdığı, sülfat kirliliğinin ise güneş ışığını uzaya geri yansıtarak net bir soğuma yarattığı belirlenmiştir. Volkanik patlamaların partikül ömürlerinin kısa olması sebebiyle sistemin birkaç yıl içinde dengeye döndüğü görülmüştür.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{fig5_isolated_forcings.pdf}
+\caption{Sera gazı, sülfat, volkanlar ve güneşin sıcaklık üzerindeki bireysel etkileri. \textbf{Girdiler} Sadece analiz edilen zorlama=$1.0$, diğerleri=$0.0$.}
+\label{fig:isolated_forcings}
+\end{figure}
+
+\subsection{İklimin Hassasiyeti}
+İklim duyarlılığı parametresi manipüle edilerek sistemin sera gazlarına vereceği tepkiler test edilmiştir. Modele aynı miktarda sera gazı eklenmesine rağmen, duyarlılık 4.5 K değerine ayarlandığında, sistemin kendi kendini ısıtan süreçleri daha fazla tetiklediği ve sıcaklık artışının çok daha hızlı gerçekleştiği Şekil \ref{fig:feedback_strength} üzerinden saptanmıştır.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{fig6_feedback_strength.pdf}
+\caption{Sabit sera gazı artışında Dünya'nın hassasiyetine göre değişen ısınma eğrileri. \textbf{Girdiler} Sera gazı=$1.0$, diğer zorlamalar=$0.0$, $s=1.5, 3.0, 4.5$ K.}
+\label{fig:feedback_strength}
+\end{figure}
+
+\subsection{Parametre Dejenerasyonu}
+Geçmiş sıcaklık verilerine bakılarak model için tek bir kesin ayarın bulunmasının matematiksel olarak zor olduğu kanıtlanmıştır. Dünya'nın sera gazlarına az duyarlı olduğu varsayılıp sülfat kirliliğinin soğutma etkisi azaltıldığında elde edilen grafik ile, tam tersi senaryoda elde edilen grafiğin neredeyse aynı olduğu Şekil \ref{fig:degeneracy} üzerinde görülmüştür. Bu durum, geçmişteki kirlilik miktarındaki belirsizliklerin gerçek duyarlılığı tespit etmeyi zorlaştırdığını ispatlamaktadır.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{fig3_degeneracy.pdf}
+\caption{Farklı duyarlılık ve kirlilik ayarlarıyla aynı sıcaklık grafiğinin elde edilmesi. \textbf{Girdiler} Mavi ($s=2.2$); Yeşil ($s=1.5$, Sülfat=$0.7$, Volkanik=$1.2$); Kırmızı ($s=4.5$, Sülfat=$1.2$, Solar=$0.3$, GHG=$0.95$, Volkanik=$0.8$).}
+\label{fig:degeneracy}
+\end{figure}
+
+\section{İSTATİSTİKSEL VE NİCEL ANALİZLER}
+
+\subsection{Monte Carlo Simülasyonu}
+Sistemin içsel değişkenliğini ölçmek amacıyla 100 ardışık iterasyondan oluşan bir Monte Carlo simülasyonu çalıştırılmıştır. Doğanın kendi içindeki rastgele gürültüsüne rağmen, ana sıcaklık eğiliminin belirli bir güven bandı içinde kaldığı Şekil \ref{fig:monte_carlo} ile istatistiksel olarak kanıtlanmıştır.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{fig_advanced_monte_carlo.pdf}
+\caption{100 iterasyonluk Monte Carlo analizi ve \%95 güven aralığı bandı. \textbf{Girdiler} Tüm dış zorlamalar=$1.0$, $s=3.0$ K, Gürültü=$1.0$, Seed=$1$ ile $100$ arası.}
+\label{fig:monte_carlo}
+\end{figure}
+
+\subsection{Nicel Hata Analizi (RMSE)}
+Gözlemsel verilerle model çıktısı arasındaki uyum Kök Ortalama Kare Hatası (RMSE) hesaplaması ile ölçülmüştür. Hatanın en aza indiği optimum iklim duyarlılığının $s=2.0$ K olduğu Şekil \ref{fig:rmse_scan} üzerinden nicel olarak hesaplanmıştır.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{fig_advanced_rmse_scan.pdf}
+\caption{İklim duyarlılığı taraması sonucunda elde edilen hata (RMSE) eğrisi. \textbf{Girdiler} Tüm dış zorlamalar=$1.0$, $s$ parametresi $1.0$ K ile $5.0$ K arası taranmıştır.}
+\label{fig:rmse_scan}
+\end{figure}
+
+\subsection{Isınmanın Nedenleri}
+Gözlemlenen ısınmanın yalnızca doğal faktörlerle açıklanıp açıklanamayacağı test edilmiştir. Modelden insan kaynaklı sera gazları ve sülfat kirliliği çıkarıldığında, geriye kalan doğal faktörlerin 1970'lerden sonra gözlemlenen hızlı sıcaklık artışını üretemediği Şekil \ref{fig:attribution} üzerinde saptanmıştır.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{fig4_attribution.pdf}
+\caption{Sadece doğal faktörlerin günümüz ısınmasını açıklayamadığının gösterimi. \textbf{Girdiler} Sera gazı=$0.0$, Sülfat=$0.0$, Volkanik=$1.0$, Solar=$1.0$, $s=3.0$ K.}
+\label{fig:attribution}
+\end{figure}
+
+\section{SONUÇ}
+Gerçekleştirilen model simülasyonları ve istatistiksel analizler, iklim sisteminin dinamiklerine dair temel fiziksel mekanizmaları doğrulamıştır. Elde edilen başlıca bulgular aşağıda maddeler halinde özetlenmiştir.
+
+\begin{itemize}
+    \item Okyanusların muazzam ısı kapasitesi, iklim sistemi üzerinde ısıyı depolayarak tutma eğilimi göstermekte ve dış zorlamalara verilen tepkiyi geciktirmektedir.
+    \item Karışım katmanı ve özellikle derin okyanus aktif bir ısı yutağı olarak çalışmakta ve rastgele gerçekleşen kısa süreli sıcaklık dalgalanmalarını dengelemektedir.
+    \item İklim duyarlılığı parametresi, sistemin sera gazlarına vereceği nihai tepkiyi belirleyen en kritik faktör olarak öne çıkmaktadır ve yüksek değerleri ısınmayı ivmelendirmektedir.
+    \item Parametre dejenerasyonu analizi, geçmiş sıcaklık verilerinin farklı duyarlılık ve aerosol soğutma kombinasyonları ile benzer şekilde simüle edilebildiğini göstererek iklim modellemesindeki yapısal belirsizlikleri kanıtlamıştır.
+    \item Monte Carlo simülasyonları, doğanın kendi içsel değişkenliğinin yarattığı gürültüye rağmen uzun vadeli antropojenik ısınma sinyalinin \%95 güven aralığında belirgin kaldığını ispatlamıştır.
+    \item Kök Ortalama Kare Hatası (RMSE) metodu ile yapılan nicel optimizasyon, tarihsel gözlemler ışığında bu model mimarisi için en uygun iklim duyarlılığının $s=2.0$ K olduğunu göstermiştir.
+    \item İnsan etkisi dışarıda bırakılarak yapılan neden-sonuç (attribution) deneyleri, 20. yüzyılın ortalarından itibaren gözlemlenen hızlı küresel ısınmanın volkanik veya solar gibi doğal faktörlerle açıklanamayacağını kesin olarak ortaya koymuştur.
+    \item Günümüzdeki ısınma eğilimi ancak insan kaynaklı sera gazı emisyonlarının modele dahil edilmesiyle gerçekçi bir biçimde simüle edilebilmektedir \citep{giris}.
+\end{itemize}
+
+\renewcommand{\refname}{KAYNAKLAR}
+\begin{thebibliography}{9}
+\bibitem[Demirtaş(2026a)]{giris} Demirtaş, M. (2026a). \textit{İklim Modellemesine Giriş}. MET-A613 Ders Notları. Samsun Üniversitesi.
+\bibitem[Demirtaş(2026b)]{ebm} Demirtaş, M. (2026b). \textit{Enerji Dengesi Modelleri}. MET-A613 Ders Notları. Samsun Üniversitesi.
+\bibitem[Demirtaş(2026c)]{geribesleme} Demirtaş, M. (2026c). \textit{İklim Duyarlılığı ve Geri Beslemeler}. MET-A613 Ders Notları. Samsun Üniversitesi.
+\bibitem[Osborn(y.y.)]{osborn} Osborn, T. (y.y.). \textit{A Simple Climate Model}. Erişim tarihi: 31 Mart 2026, \url{https://crudata.uea.ac.uk/~timo/teaching/model.htm}
+\end{thebibliography}
+
+\end{document}

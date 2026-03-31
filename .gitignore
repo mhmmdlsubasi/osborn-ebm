@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.so
+
+# LaTeX (XeLaTeX / pdfLaTeX)
+docs/*.aux
+docs/*.log
+docs/*.out
+docs/*.toc
+docs/*.nav
+docs/*.snm
+docs/*.vrb
+docs/*.fls
+docs/*.fdb_latexmk
+docs/*.xdv
+docs/*.synctex.gz
+docs/*.bbl
+docs/*.blg
+
+# İşletim Sistemi ve Editör
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# Çıktılar (Dinamik olarak üretilen dosyalar)
+output/*.csv
+output/*.nc
+# output dizininin kendisini git'te tutmak için
+!output/.gitkeep
